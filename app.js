@@ -1,7 +1,7 @@
 /* FORJA · Dieta e Treino — app pessoal (PWA). Dados em localStorage, chave dieta_treino_v1.
    Arquivos: index.html (tela e estilo) · alimentos.js, alimentos-lista.js, alimentos-camadas.js e exercicios.js (tabelas) · app.js (este programa). */
 'use strict';
-const APP_VERSAO = '1.9.2';
+const APP_VERSAO = '1.9.3';
 const KEY = 'dieta_treino_v1';
 const SCHEMA = 5;
 

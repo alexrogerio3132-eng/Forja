@@ -19,7 +19,7 @@
   --agua:#55D3F5; --sono:#A892FF; --ok:#86E81E; --alerta:#FFC247; --erro:#FF7672;
   --raio:18px; --toque:44px; --l1:66px;
   --fonte:'Open Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --num:var(--fonte);
-  --img-topo:url(img/topo.webp); --img-cafe:url(img/cafe.webp); --img-almoco:url(img/almoco.webp); --img-lanche:url(img/lanche.webp); --img-jantar:url(img/jantar.webp); --img-ceia:url(img/ceia.webp);
+  --img-topo:url(img/topo.webp); --img-logo:url(img/logo-f.webp); --img-cafe:url(img/cafe.webp); --img-almoco:url(img/almoco.webp); --img-lanche:url(img/lanche.webp); --img-jantar:url(img/jantar.webp); --img-ceia:url(img/ceia.webp);
   --img-t-peito:url(img/t-peito.webp); --img-t-costas:url(img/t-costas.webp); --img-t-pernas:url(img/t-pernas.webp); --img-t-bracos:url(img/t-bracos.webp); --img-t-geral:url(img/t-geral.webp); --img-t-leve:url(img/t-leve.webp);
   color-scheme:dark;
 }
@@ -270,7 +270,7 @@ main{padding:12px 14px 20px}
 .topo-l1{height:var(--l1)}
 .topo-l2{padding:0 0 10px}
 .logo{margin-right:auto;min-width:0;line-height:1}
-.logo svg{display:block;height:31px;width:auto}
+.logo-l{display:flex;align-items:center;gap:7px} .logo-l i{width:47px;height:36px;background:var(--img-logo) center/contain no-repeat;flex:none} .logo-l svg{display:block;height:31px;width:auto}
 .logo small{display:block;margin:5px 0 0 8px;font-size:9.5px;font-weight:700;font-style:italic;letter-spacing:.2em;text-transform:uppercase;color:#DCE4EC;white-space:nowrap}
 .bt-topo,.bt-dia,.pilula{background:rgba(20,30,41,.82);border:1px solid #344250;border-radius:14px}
 .bt-topo{position:relative;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -426,10 +426,9 @@ main>.rolax{margin-right:-14px;padding-right:14px} .chip{padding:8px 12px}
 <header class="topo">
   <div class="topo-l1">
     <div class="logo" role="img" aria-label="Forja: dieta, treino e evolução">
-      <svg viewBox="0 0 262 48" aria-hidden="true"><g fill="#fff" transform="translate(12 0) skewX(-14)">
-        <g transform="translate(0 6)"><rect x="0" y="9" width="6" height="18" rx="2"/><rect x="8.500" y="3" width="7" height="30" rx="2"/><rect x="18" y="0" width="7" height="36" rx="2"/><rect x="25" y="15" width="16" height="6"/><rect x="41" y="0" width="7" height="36" rx="2"/><rect x="50.500" y="3" width="7" height="30" rx="2"/><rect x="60" y="9" width="6" height="18" rx="2"/></g>
+      <div class="logo-l"><i></i><svg viewBox="70 0 190 48" aria-hidden="true"><g fill="#fff" transform="translate(12 0) skewX(-14)">
         <g transform="translate(84 6)" fill-rule="evenodd"><path d="M0 0h28v8H9v7h16v8H9v13H0z"/><path d="M38 0h16a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H38a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7zm2 8v20h12V8z"/><path d="M66 0h22a7 7 0 0 1 7 7v9a7 7 0 0 1-5 6.700L96 36H86l-5.500-13H75v13h-9zm9 8v8h11V8z"/><path d="M116 0h9v29a7 7 0 0 1-7 7h-12a7 7 0 0 1-7-7v-5h9v4h8z"/><path d="M139 0h12l12 36h-9.500l-2-6.500h-13L136.500 36H127zm5.800 9.500L141 22h7.800z"/></g></g>
-        <path d="M76 45.500c40-5.500 84-6 122-4.500-38 .6-78 1.500-117 6.500-3 .4-6-1.500-5-2z" fill="#FF8A1F"/></svg>
+        <path d="M76 45.500c40-5.500 84-6 122-4.500-38 .6-78 1.500-117 6.500-3 .4-6-1.500-5-2z" fill="#FF8A1F"/></svg></div>
       <small>Dieta • Treino • Evolução</small>
     </div>
     <button class="bt-topo" id="btAvisos" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500a2.200 2.200 0 0 0 4 0"/></svg><i></i></button>
@@ -443,10 +442,10 @@ main>.rolax{margin-right:-14px;padding-right:14px} .chip{padding:8px 12px}
 </header>
 <main id="main"></main>
 <nav class="abas" id="abas"></nav>
-<script src="alimentos.js?v=1.9.2"></script>
-<script src="alimentos-lista.js?v=1.9.2"></script>
-<script src="alimentos-camadas.js?v=1.9.2"></script>
-<script src="exercicios.js?v=1.9.2"></script>
-<script src="app.js?v=1.9.2"></script>
+<script src="alimentos.js?v=1.9.3"></script>
+<script src="alimentos-lista.js?v=1.9.3"></script>
+<script src="alimentos-camadas.js?v=1.9.3"></script>
+<script src="exercicios.js?v=1.9.3"></script>
+<script src="app.js?v=1.9.3"></script>
 </body>
 </html>

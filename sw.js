@@ -1,7 +1,7 @@
-/* Forja 1.9.2: guarda o app no aparelho para abrir na hora e funcionar sem internet.
+/* Forja 1.9.3: guarda o app no aparelho para abrir na hora e funcionar sem internet.
    Ao publicar uma versão nova, mude o número em V e nos ?v= do index.html: o navegador baixa tudo de novo e apaga a cópia velha. */
-const V = '1.9.2', CACHE = 'forja-' + V;
-const ARQS = ['./', 'index.html'].concat(['app.js', 'alimentos.js', 'alimentos-lista.js', 'alimentos-camadas.js', 'exercicios.js'].map(f => f + '?v=' + V), ['manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'], ['topo', 'cafe', 'almoco', 'lanche', 'jantar', 'ceia', 't-peito', 't-costas', 't-pernas', 't-bracos', 't-geral', 't-leve'].map(f => 'img/' + f + '.webp'));
+const V = '1.9.3', CACHE = 'forja-' + V;
+const ARQS = ['./', 'index.html'].concat(['app.js', 'alimentos.js', 'alimentos-lista.js', 'alimentos-camadas.js', 'exercicios.js'].map(f => f + '?v=' + V), ['manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'], ['topo', 'logo-f', 'cafe', 'almoco', 'lanche', 'jantar', 'ceia', 't-peito', 't-costas', 't-pernas', 't-bracos', 't-geral', 't-leve'].map(f => 'img/' + f + '.webp'));
 self.addEventListener('install', e => {
   /* 1.8: cache 'reload' busca no servidor: sem isso o index.html podia vir da memória do navegador, ainda da versão velha */
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
