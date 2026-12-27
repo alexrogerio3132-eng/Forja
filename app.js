@@ -1,7 +1,7 @@
 /* FORJA · Dieta e Treino — app pessoal (PWA). Dados em localStorage, chave dieta_treino_v1.
    Arquivos: index.html (tela e estilo) · alimentos.js, alimentos-lista.js, alimentos-camadas.js e exercicios.js (tabelas) · app.js (este programa). */
 'use strict';
-const APP_VERSAO = '1.9.0';
+const APP_VERSAO = '1.9.1';
 const KEY = 'dieta_treino_v1';
 const SCHEMA = 5;
 
@@ -2536,14 +2536,12 @@ const FREQS = {
   '6x': { nome: '6x por semana', dias: [1, 2, 3, 4, 5, 6], div: ['PPL2', 'ABC2', 'GF6'] },
   '7x': { nome: 'Todos os dias (7x)', dias: [0, 1, 2, 3, 4, 5, 6], div: ['PPL2G', 'ABCDE2', 'GF7'] }
 };
-/* ênfase do treino: o padrão depende do sexo do perfil (mulheres → pernas e glúteos; homens → equilibrado) */
-const ENFASES = {
-  inf: { nome: 'Pernas e glúteos', desc: 'Mais dias e mais séries para glúteos, posterior e quadríceps; parte de cima com volume de manutenção a moderado.' },
-  eq: { nome: 'Equilibrado', desc: 'Volume parecido para todos os grupos.' },
-  sup: { nome: 'Parte de cima', desc: 'Divisões com mais dias para peito, costas, ombros e braços; pernas 1–2x por semana.' }
-};
-const PREF_SUP = ['ABC', 'ABCD', 'ABCDE', 'ABC2', 'ABCDE2', 'AB', 'FB', 'PPLUL', 'PPL2', 'PPL2G'];
-function enfasePadrao() { return S.perfil && S.perfil.sexo === 'F' ? 'inf' : 'eq'; }
+/* 1.9.1: a ênfase saiu da tela. Os grupos em foco (até 2) decidem a divisão da semana: só parte de cima, só pernas ou os dois (equilibrado) */
+const FOCO_INF = ['gluteos', 'quadriceps', 'posterior', 'panturrilha'], FOCO_SUP = ['peito', 'costas', 'ombros', 'biceps', 'triceps', 'trapezio', 'antebraco'];
+function enfDoFoco(foco) { const i = (foco || []).some(g => FOCO_INF.includes(g)), s = (foco || []).some(g => FOCO_SUP.includes(g)); return i && !s ? 'inf' : s && !i ? 'sup' : 'eq'; }
+/* na parte de cima, primeiro as divisões com mais dias dela e, entre essas, as que repetem o grupo na semana */
+const PREF_SUP = ['ABC', 'ABCD', 'PPLUL', 'PPL2', 'PPL2G', 'ABCDE', 'ABC2', 'ABCDE2', 'AB', 'FB'];
+function divDoFoco(freq, foco, atual) { const l = divsPara(freq, enfDoFoco(foco)); return l.includes(atual) ? atual : l[0]; }
 function divsPara(freq, enf) {
   const l = FREQS[freq].div;
   if (enf === 'inf') return l.filter(k => DIVISOES[k].enf === 'inf');
@@ -2670,14 +2668,17 @@ function alternarFoco(l, g) {
 }
 function folhaFoco() {
   const T = S.treino; let sel = (T.foco || []).slice();
-  const fl = abrirFolha('<h2>Grupo em foco</h2><p class="mini" style="margin:4px 0 10px">Escolha até 2. O app adiciona 1 exercício do grupo em pelo menos 2 treinos da semana e coloca esses exercícios no começo do treino. O resto do seu plano (e suas trocas manuais) continua igual.</p><div id="fcC"></div><div class="mini" id="fcT" style="margin-top:8px"></div><div class="grade2" style="margin-top:14px"><button class="btn" id="fcX">Cancelar</button><button class="btn pri" id="fcO">Aplicar</button></div>', el => {
-    const pintar = () => { $('#fcC', el).innerHTML = chipsFoco(sel); $('#fcT', el).textContent = sel.length ? 'Foco: ' + nomesFoco(sel) + '.' : 'Sem foco: volume equilibrado entre os grupos.'; };
+  const fl = abrirFolha('<h2>Grupo em foco</h2><p class="mini" style="margin:4px 0 10px">Escolha até 2. Eles ganham mais séries, vêm no começo do treino e definem se a semana tem mais dias de pernas ou de parte de cima.</p><div id="fcC"></div><div class="mini" id="fcT" style="margin-top:8px"></div><div class="grade2" style="margin-top:14px"><button class="btn" id="fcX">Cancelar</button><button class="btn pri" id="fcO">Aplicar</button></div>', el => {
+    const pintar = () => { const nova = divDoFoco(T.freq, sel, T.div); $('#fcC', el).innerHTML = chipsFoco(sel); $('#fcT', el).innerHTML = nova !== T.div ? 'A semana muda para <b>' + esc(DIVISOES[nova].nome) + '</b>. Os exercícios que você trocou à mão se perdem; o histórico de cargas continua.' : 'A divisão da semana continua a mesma, com as suas trocas.'; };
     pintar();
     $('#fcC', el).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; sel = alternarFoco(sel, b.dataset.v); pintar(); };
     $('#fcX', el).onclick = () => fecharFolha(fl);
-    $('#fcO', el).onclick = () => { T.foco = sel; aplicarFoco(T); limitarExtras(T); salvar(); fecharFolha(fl); render(); toast(sel.length ? 'Plano ajustado: foco em ' + nomesFoco(sel) + '.' : 'Foco removido.'); };
+    $('#fcO', el).onclick = () => { const nova = divDoFoco(T.freq, sel, T.div);
+      if (nova !== T.div) refazerSemana(sel, nova); else { T.foco = sel; T.enf = enfDoFoco(sel); aplicarFoco(T); limitarExtras(T); }
+      salvar(); fecharFolha(fl); render(); toast(nova !== T.div ? 'Semana refeita: ' + DIVISOES[nova].nome + '.' : sel.length ? 'Plano ajustado: foco em ' + nomesFoco(sel) + '.' : 'Foco removido.'); };
   });
 }
+function refazerSemana(foco, div) { S.treino = Object.assign({}, S.treino, { id: 'P' + Date.now(), inicio: hojeISO(), foco: foco.slice(), enf: enfDoFoco(foco), div, giro: 0, seq: [] }); montarExercicios(S.treino); }
 function letra(i) { return String.fromCharCode(65 + i); }
 
 /* qual treino cai numa data */
@@ -2890,23 +2891,24 @@ function registroTreino(criar) {
 /* --- plano --- */
 let rascunho = null;
 function rascunhoDe(T) {
-  if (T) return { freq: T.freq, div: T.div, dias: T.dias.slice(), obj: T.obj, equip: T.equip.slice(), modo: T.modo || 'calendario', evitarPlantao: !!T.evitarPlantao, foco: (T.foco || []).slice(), enf: T.enf || (DIVISOES[T.div].enf === 'inf' ? 'inf' : 'eq'), giro: T.giro || 0 };
+  if (T) return { freq: T.freq, div: T.div, dias: T.dias.slice(), obj: T.obj, equip: T.equip.slice(), modo: T.modo || 'calendario', evitarPlantao: !!T.evitarPlantao, foco: T.foco && T.foco.length ? T.foco.slice() : DIVISOES[T.div].enf === 'inf' ? ['gluteos', 'posterior'] : [], giro: T.giro || 0 };
   /* 1.8: com escala de plantão, os dias fixos da semana caem no plantão boa parte do tempo: a sugestão é "dia sim, dia não" */
-  return { freq: S.plantao && S.plantao.tipo !== 'manual' ? 'alt' : '3x', div: 'FB', dias: [1, 3, 5], obj: 'hip', equip: PRESETS_EQUIP.completa.slice(), modo: 'calendario', evitarPlantao: !!S.plantao, foco: [] };
+  return { freq: S.plantao && S.plantao.tipo !== 'manual' ? 'alt' : '3x', div: 'FB', dias: [1, 3, 5], obj: 'hip', equip: PRESETS_EQUIP.completa.slice(), modo: 'calendario', evitarPlantao: !!S.plantao, foco: S.perfil && S.perfil.sexo === 'F' ? ['gluteos', 'posterior'] : [] };
 }
 function telaPlano() {
   const T = S.treino;
   let h = '';
   if (T && !rascunho) {
     const vol = volumeSemana(T), sem = sessoesSemana(), cheio = T.freq === 'alt' ? 3.5 : T.dias.length; /* 1.8: só os treinos que o calendário marca (plantão desconta) */
-    h += '<div class="cartao"><div class="cab"><h2>' + esc(DIVISOES[T.div].nome) + '</h2></div><div class="sub">' + esc(FREQS[T.freq].nome) + (T.freq !== 'alt' ? ' (' + T.dias.slice().sort().map(x => DSEM[x]).join(', ') + ')' : '') + ' · ' + OBJ_TREINO[T.obj].nome + ' · ênfase: ' + ENFASES[T.enf || (DIVISOES[T.div].enf === 'inf' ? 'inf' : 'eq')].nome.toLowerCase() + ' · ' + (T.modo === 'sequencia' ? 'segue a sequência' : 'segue o calendário') + '</div>' +
+    h += '<div class="cartao"><div class="cab"><h2>' + esc(DIVISOES[T.div].nome) + '</h2></div><div class="sub">' + esc(FREQS[T.freq].nome) + (T.freq !== 'alt' ? ' (' + T.dias.slice().sort().map(x => DSEM[x]).join(', ') + ')' : '') + ' · ' + OBJ_TREINO[T.obj].nome + ' · ' + (T.modo === 'sequencia' ? 'segue a sequência' : 'segue o calendário') + '</div>' +
       (sem < cheio - 0.05 ? '<div class="mini" style="margin-top:4px">Sem os dias de plantão, dá em média ' + fmt(sem, 1) + ' treino' + (sem >= 2 ? 's' : '') + ' por semana.' + (T.freq !== 'alt' && T.modo !== 'sequencia' ? ' “Dia sim, dia não” encaixa melhor nas folgas.' : '') + '</div>' : '') +
       '<div class="chips" style="margin-top:10px"><button class="btn peq" data-acao="editarPlano">Alterar configuração</button><button class="btn peq" data-acao="regerarPlano">Gerar exercícios de novo</button></div></div>';
     const foco = T.foco || [];
     h += '<div class="cartao' + (foco.length ? ' foco-c' : '') + '"><div class="cab"><h3>Grupo em foco</h3><div class="dir"><button class="btn peq' + (foco.length ? '' : ' pri') + '" data-acao="editarFoco">' + (foco.length ? 'Alterar' : 'Escolher') + '</button></div></div>' +
-      (foco.length ? '<div class="num" style="font-size:20px;color:var(--acento)">★ ' + esc(nomesFoco(foco)) + '</div><div class="mini" style="margin-top:4px">Mais séries, em pelo menos 2 treinos da semana e no começo do treino. Os exercícios extras têm a etiqueta <span class="tag foco">foco</span>.</div>' : '<p class="sub">Escolha até 2 grupos que você quer melhorar: o app aumenta o volume deles sem refazer o resto do plano.</p>') + '</div>';
+      (foco.length ? '<div class="num" style="font-size:20px;color:var(--acento)">★ ' + esc(nomesFoco(foco)) + '</div><div class="mini" style="margin-top:4px">Mais séries, em pelo menos 2 treinos da semana e no começo do treino. Os exercícios extras têm a etiqueta <span class="tag foco">foco</span>.</div>' : '<p class="sub">Escolha até 2 grupos que você quer melhorar: eles ganham mais séries e definem os dias da semana.</p>') +
+      (foco.length && divDoFoco(T.freq, foco, T.div) !== T.div ? '<div class="aviso" style="margin:10px 0 0">A divisão da semana ainda é a do foco antigo. Com ' + esc(nomesFoco(foco)) + ', o indicado é <b>' + esc(DIVISOES[divDoFoco(T.freq, foco, T.div)].nome) + '</b>.<button class="btn bloco pri" style="margin-top:10px" data-acao="refazerFoco">Refazer a semana</button></div>' : '') + '</div>';
     const ordem = Object.keys(vol).sort((a, b) => (foco.includes(b) - foco.includes(a)) || vol[b] - vol[a]);
-    h += '<div class="cartao"><div class="cab"><h3>Séries por grupo na semana</h3><span class="mini" style="margin-left:auto">ideal 10–20' + (foco.length ? ' · foco 14–22' : '') + '</span></div>' + ordem.map(g => { const v = Math.round(vol[g]); const f = foco.includes(g); return '<div class="macro"><div class="lin"><span>' + (f ? '<b style="color:var(--acento)">★ ' + GRUPOS[g] + '</b>' : GRUPOS[g]) + '</span><span><b>' + v + '</b> séries</span></div><div class="barra"><i style="width:' + clamp(v / (f ? 22 : 20) * 100, 0, 100) + '%;background:' + ((f ? v < 12 : v < 8) || v > TETO_FOCO ? 'var(--alerta)' : 'var(--ok)') + '"></i></div></div>'; }).join('') +
+    h += '<div class="cartao"><div class="cab"><h3>Séries por semana</h3><span class="mini" style="margin-left:auto">ideal 10–20' + (foco.length ? ' · foco 14–22' : '') + '</span></div>' + ordem.map(g => { const v = Math.round(vol[g]); const f = foco.includes(g); return '<div class="macro"><div class="lin"><span>' + (f ? '<b style="color:var(--acento)">★ ' + GRUPOS[g] + '</b>' : GRUPOS[g]) + '</span><span><b>' + v + '</b> séries</span></div><div class="barra"><i style="width:' + clamp(v / (f ? 22 : 20) * 100, 0, 100) + '%;background:' + ((f ? v < 12 : v < 8) || v > TETO_FOCO ? 'var(--alerta)' : 'var(--ok)') + '"></i></div></div>'; }).join('') +
       (ordem.some(g => Math.round(vol[g]) > TETO_FOCO) ? '<p class="mini" style="color:var(--alerta);margin-top:4px">' + ordem.filter(g => Math.round(vol[g]) > TETO_FOCO).map(g => GRUPOS[g]).join(' e ') + ': mais de ' + TETO_FOCO + ' séries por semana costuma atrapalhar a recuperação. Tire 1 série ou 1 exercício nos treinos abaixo, ou use “Gerar exercícios de novo”.</p>' : '') +
       (foco.some(g => Math.round(vol[g] || 0) < 12) ? '<p class="mini" style="color:var(--alerta);margin-top:4px">Algum grupo em foco ficou com menos de 12 séries por semana. Adicione 1 exercício dele num dos treinos ou suba 1 série nos que já tem.</p>' : '') + '</div>';
     T.seq.forEach((dd, i) => {
@@ -2922,10 +2924,9 @@ function telaPlano() {
   /* assistente (1.6): duas perguntas + resumo; o resto fica em "Opções avançadas" */
   const r = rascunho || (rascunho = rascunhoDe(T));
   const F = FREQS[r.freq];
-  r.enf = r.enf || enfasePadrao();
-  const divs = divsPara(r.freq, r.enf);
-  if (!divs.includes(r.div)) r.div = divs[0];
   r.foco = r.foco || [];
+  const divs = divsPara(r.freq, enfDoFoco(r.foco));
+  if (!divs.includes(r.div)) r.div = divs[0];
   const mesmo = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   const local = Object.keys(PRESETS_EQUIP).find(k => mesmo(PRESETS_EQUIP[k], r.equip));
   const NOME_LOCAL = { completa: 'Academia completa', basica: 'Academia simples', casa: 'Em casa' };
@@ -2934,17 +2935,16 @@ function telaPlano() {
     (!F.alt && S.plantao && r.evitarPlantao && sessoesSemana(r) < r.dias.length - 0.05 ? '<div class="aviso" style="margin:8px 0 0">Com a sua escala, parte desses dias cai no plantão: na prática são ' + fmt(sessoesSemana(r), 1) + ' treinos por semana, em média. “Dia sim, dia não” encaixa os treinos nas folgas.</div>' : '') + '</div>';
   h += '<div class="cartao"><h3 style="margin-bottom:8px">2. Onde você treina?</h3><div class="chips">' + Object.keys(NOME_LOCAL).map(k => '<button class="chip ' + (local === k ? 'on' : '') + '" data-acao="rPreset" data-v="' + k + '">' + NOME_LOCAL[k] + '</button>').join('') + '</div>' +
     (local ? '' : '<p class="mini" style="margin-top:8px">Equipamento escolhido à mão (veja nas opções avançadas).</p>') + '</div>';
-  h += '<div class="cartao realce"><h3 style="margin-bottom:4px">O app vai montar</h3><div class="num" style="font-size:18px">' + esc(DIVISOES[r.div].nome) + '</div><div class="mini" style="margin-top:2px">' + esc(DIVISOES[r.div].desc) + '</div><div class="mini" style="margin-top:6px;color:var(--txt2)">' + OBJ_TREINO[r.obj].nome + ' · ênfase ' + ENFASES[r.enf].nome.toLowerCase() + (r.foco.length ? ' · foco em ' + esc(nomesFoco(r.foco)) : '') + '</div></div>';
-  h += '<button class="btn bloco fant" style="margin-bottom:12px" data-acao="rAv">' + (r.av ? 'Esconder opções avançadas ▲' : 'Opções avançadas: dias, divisão, objetivo, foco… ▼') + '</button>';
+  h += '<div class="cartao"><h3 style="margin-bottom:4px">3. O que você quer melhorar? <span class="mini">(até 2)</span></h3><p class="mini" style="margin-bottom:8px">Esses grupos ganham mais séries, vêm primeiro no treino e definem se a semana tem mais dias de pernas ou de parte de cima. Sem escolher, fica equilibrado.</p>' + chipsFoco(r.foco, 'rFoco') + '</div>';
+  h += '<div class="cartao realce"><h3 style="margin-bottom:4px">O app vai montar</h3><div class="num" style="font-size:18px">' + esc(DIVISOES[r.div].nome) + '</div><div class="mini" style="margin-top:2px">' + esc(DIVISOES[r.div].desc) + '</div><div class="mini" style="margin-top:6px;color:var(--txt2)">' + OBJ_TREINO[r.obj].nome + (r.foco.length ? ' · foco em ' + esc(nomesFoco(r.foco)) : '') + '</div></div>';
+  h += '<button class="btn bloco fant" style="margin-bottom:12px" data-acao="rAv">' + (r.av ? 'Esconder opções avançadas ▲' : 'Opções avançadas: dias, divisão, objetivo… ▼') + '</button>';
   if (r.av) {
     if (!F.alt) h += '<div class="cartao"><h3 style="margin-bottom:8px">Dias da semana</h3><div class="grade4" style="grid-template-columns:repeat(7,minmax(0,1fr))">' + DSEM.map((n, i) => '<button class="chip ' + (r.dias.includes(i) ? 'on' : '') + '" style="justify-content:center;padding:6px 0" data-acao="rDia" data-v="' + i + '">' + n + '</button>').join('') + '</div><div class="mini" style="margin-top:6px">' + r.dias.length + ' dia(s) marcados</div></div>';
-    h += '<div class="cartao"><h3 style="margin-bottom:4px">Ênfase</h3><p class="mini" style="margin-bottom:8px">' + (S.perfil ? 'Sugestão para ' + (S.perfil.sexo === 'F' ? 'mulher: <b>pernas e glúteos</b>' : 'homem: <b>equilibrado</b>') + '. Pode trocar à vontade.' : 'Preencha o perfil para o app sugerir pelo seu sexo.') + '</p><div class="chips">' + Object.keys(ENFASES).map(k => '<button class="chip ' + (r.enf === k ? 'on' : '') + '" data-acao="rEnf" data-v="' + k + '">' + ENFASES[k].nome + '</button>').join('') + '</div><p class="mini" style="margin-top:8px">' + ENFASES[r.enf].desc + '</p></div>';
     h += '<div class="cartao"><h3 style="margin-bottom:8px">Divisão</h3>' + divs.map(k => '<div class="tipo-c" style="border-color:' + (r.div === k ? 'var(--acento)' : 'var(--linha)') + '" data-acao="rDiv" data-v="' + k + '"><b>' + esc(DIVISOES[k].nome) + '</b><div class="mini">' + esc(DIVISOES[k].desc) + '</div><div class="mini" style="color:var(--txt2)">' + DIVISOES[k].seq.map((s, i) => letra(i) + ': ' + D[s][0]).join(' · ') + '</div></div>').join('') + '</div>';
     h += '<div class="cartao"><h3 style="margin-bottom:8px">Objetivo do treino</h3><div class="chips">' + Object.keys(OBJ_TREINO).map(k => '<button class="chip ' + (r.obj === k ? 'on' : '') + '" data-acao="rObj" data-v="' + k + '">' + OBJ_TREINO[k].nome + '</button>').join('') + '</div><p class="mini" style="margin-top:8px">Multiarticulares: ' + OBJ_TREINO[r.obj].comp[0] + ' × ' + OBJ_TREINO[r.obj].comp[1] + ' (descanso ' + descansoAjustado(OBJ_TREINO[r.obj].comp[2]) + ' s). Isoladores: ' + OBJ_TREINO[r.obj].iso[0] + ' × ' + OBJ_TREINO[r.obj].iso[1] + ' (' + descansoAjustado(OBJ_TREINO[r.obj].iso[2]) + ' s).' + (S.perfil && S.perfil.sexo === 'F' ? ' Descanso ~20% menor: mulheres costumam se recuperar mais rápido entre as séries.' : '') + '</p></div>';
     h += '<div class="cartao"><h3 style="margin-bottom:8px">Equipamento, um por um</h3><div class="chips">' + EQUIP_TREINO.filter(x => x !== 'Nenhum').map(k => '<button class="chip ' + (r.equip.includes(k) ? 'on' : '') + '" data-acao="rEquip" data-v="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div></div>';
     h += '<div class="cartao"><h3 style="margin-bottom:8px">Se faltar um dia</h3><div class="chips"><button class="chip ' + (r.modo === 'calendario' ? 'on' : '') + '" data-acao="rModo" data-v="calendario">Segue o calendário</button><button class="chip ' + (r.modo === 'sequencia' ? 'on' : '') + '" data-acao="rModo" data-v="sequencia">Continua de onde parei</button></div><p class="mini" style="margin-top:8px">' + (r.modo === 'sequencia' ? 'Se você faltar, o próximo treino é o que vem depois do último concluído — nenhum grupo fica para trás.' : 'O treino de cada dia é fixo pela data; faltar um dia pula aquele treino.') + '</p>' +
       (S.plantao ? '<div class="chips" style="margin-top:10px"><button class="chip ' + (r.evitarPlantao ? 'on' : '') + '" data-acao="rPlantao">Não treinar em dia de plantão</button></div><p class="mini" style="margin-top:6px">' + (r.evitarPlantao ? 'Nos plantões o app marca descanso' + (r.modo === 'sequencia' ? ' e o treino continua na folga seguinte.' : ' e os treinos seguem em ordem nos dias livres.') : 'O plantão não muda o treino.') + '</p>' : '') + '</div>';
-    h += '<div class="cartao"><h3 style="margin-bottom:4px">Grupo em foco <span class="mini">(até 2)</span></h3><p class="mini" style="margin-bottom:8px">O que você mais quer melhorar ganha mais séries, aparece em mais treinos da semana e vem primeiro no treino.</p>' + chipsFoco(r.foco, 'rFoco') + '</div>';
   }
   h += '<div class="grade2">' + (T ? '<button class="btn" data-acao="cancRasc">Cancelar</button>' : '<span></span>') + '<button class="btn pri" data-acao="criarPlano">' + (T ? 'Salvar e gerar' : 'Gerar meu treino') + '</button></div>';
   return h;
@@ -4516,8 +4516,7 @@ const ACOES = {
   },
   limparDia: async () => { const iso = dataSel; if (await confirmar('Apagar todas as refeições deste dia?', 'Apagar', true)) { const volta = guardaDia(iso), d = dia(iso); if (d) d.ref = {}; salvar(); render(); toast('Refeições apagadas.', volta); } },
   subTreino: b => { subTreino = b.dataset.v; if (subTreino !== 'plano') rascunho = null; pularRolagem = true; render(); window.scrollTo(0, 0); },
-  rFreq: b => { rascunho.freq = b.dataset.v; const F = FREQS[b.dataset.v]; if (!F.alt) rascunho.dias = F.dias.slice(); rascunho.div = divsPara(rascunho.freq, rascunho.enf || enfasePadrao())[0]; render(); },
-  rEnf: b => { rascunho.enf = b.dataset.v; rascunho.div = divsPara(rascunho.freq, rascunho.enf)[0]; render(); },
+  rFreq: b => { rascunho.freq = b.dataset.v; const F = FREQS[b.dataset.v]; if (!F.alt) rascunho.dias = F.dias.slice(); rascunho.div = divsPara(rascunho.freq, enfDoFoco(rascunho.foco))[0]; render(); },
   rDia: b => { const v = Number(b.dataset.v); const l = rascunho.dias; rascunho.dias = l.includes(v) ? l.filter(x => x !== v) : l.concat(v).sort(); render(); },
   rDiv: b => { rascunho.div = b.dataset.v; render(); },
   rObj: b => { rascunho.obj = b.dataset.v; render(); },
@@ -4526,13 +4525,14 @@ const ACOES = {
   rModo: b => { rascunho.modo = b.dataset.v; render(); },
   rPlantao: () => { rascunho.evitarPlantao = !rascunho.evitarPlantao; render(); },
   rAv: () => { rascunho.av = !rascunho.av; render(); },
-  rFoco: b => { rascunho.foco = alternarFoco(rascunho.foco || [], b.dataset.v); render(); },
+  rFoco: b => { const antes = enfDoFoco(rascunho.foco); rascunho.foco = alternarFoco(rascunho.foco || [], b.dataset.v); if (enfDoFoco(rascunho.foco) !== antes) rascunho.div = divsPara(rascunho.freq, enfDoFoco(rascunho.foco))[0]; render(); },
   editarFoco: () => folhaFoco(),
+  refazerFoco: async () => { const T = S.treino, f = T.foco || [], d = divDoFoco(T.freq, f, T.div); if (!(await confirmar('Refazer a semana como ' + DIVISOES[d].nome + '? Os exercícios que você trocou à mão se perdem; o histórico de cargas continua.', 'Refazer'))) return; refazerSemana(f, d); salvar(); render(); toast('Semana refeita: ' + DIVISOES[d].nome + '.'); },
   cancRasc: () => { rascunho = null; render(); },
   criarPlano: async () => {
     const r = rascunho; if (!FREQS[r.freq].alt && !r.dias.length) { toast('Marque pelo menos um dia.'); return; }
     if (S.treino && !(await confirmar('Gerar um novo plano substitui os exercícios atuais (o histórico de cargas continua). Seguir?', 'Gerar'))) return;
-    S.treino = { id: 'P' + Date.now(), freq: r.freq, div: r.div, dias: FREQS[r.freq].alt ? [] : r.dias.slice(), obj: r.obj, equip: r.equip.slice(), modo: r.modo, evitarPlantao: !!r.evitarPlantao, foco: (r.foco || []).slice(), enf: r.enf || enfasePadrao(), giro: r.giro || 0, inicio: hojeISO(), seq: [] };
+    S.treino = { id: 'P' + Date.now(), freq: r.freq, div: r.div, dias: FREQS[r.freq].alt ? [] : r.dias.slice(), obj: r.obj, equip: r.equip.slice(), modo: r.modo, evitarPlantao: !!r.evitarPlantao, foco: (r.foco || []).slice(), enf: enfDoFoco(r.foco), giro: r.giro || 0, inicio: hojeISO(), seq: [] };
     montarExercicios(S.treino); const seq = S.treino.seq;
     rascunho = null; salvar(); render(); toast('Treino criado: ' + seq.length + ' treinos (' + seq.map((_, i) => letra(i)).join('') + ')' + (S.treino.foco.length ? ', foco em ' + nomesFoco(S.treino.foco) : '') + '.');
   },
