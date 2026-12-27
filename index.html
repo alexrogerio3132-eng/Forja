@@ -3,21 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0E1012">
+<meta name="theme-color" content="#05090F">
 <title>Forja · Dieta e Treino</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0E1012; --card:#16191C; --card2:#1D2125; --linha:#272C31; --txt:#ECEFF1; --txt2:#A3ABB3; --txt3:#6E7780;
-  --acento:#B8F23A; --acento-esc:#1F2A0C; --acento-borda:rgba(184,242,58,.45); --acento-fundo:rgba(184,242,58,.08);
-  --p:#D9466F; --c:#B58300; --g:#2E9BD6;
-  --agua:#3DC9E8; --sono:#9A7CF0; --ok:#4CC38A; --alerta:#F2A93B; --erro:#F0605D;
-  --raio:16px; --toque:44px;
-  --fonte:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --num:'Barlow Condensed','Barlow',system-ui,sans-serif;
+  --bg:#05090F; --card:#101923; --card2:#182330; --linha:#2A3745; --txt:#F5F8FB; --txt2:#BAC5D0; --txt3:#97A5B3;
+  --acento:#FF9A2E; --acento-esc:#33200C; --acento-borda:rgba(255,154,46,.5); --acento-fundo:rgba(255,154,46,.1);
+  --lima:#8EF01F; --azul:#3D9BFF;
+  --p:#FF6BA6; --c:#F4C51C; --g:#22B0FF;
+  --agua:#55D3F5; --sono:#A892FF; --ok:#86E81E; --alerta:#FFC247; --erro:#FF7672;
+  --raio:18px; --toque:44px; --l1:66px;
+  --fonte:'Open Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --num:var(--fonte);
+  --img-topo:url(img/topo.webp); --img-cafe:url(img/cafe.webp); --img-almoco:url(img/almoco.webp); --img-lanche:url(img/lanche.webp); --img-jantar:url(img/jantar.webp); --img-ceia:url(img/ceia.webp);
+  --img-t-peito:url(img/t-peito.webp); --img-t-costas:url(img/t-costas.webp); --img-t-pernas:url(img/t-pernas.webp); --img-t-bracos:url(img/t-bracos.webp); --img-t-geral:url(img/t-geral.webp); --img-t-leve:url(img/t-leve.webp);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -96,6 +99,9 @@ label.campo{display:block;margin-bottom:10px;min-width:0}
 label.campo>span{display:block;font-size:12px;color:var(--txt2);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 input[type=text],input[type=number],input[type=search],input[type=date],input[type=time],input[type=datetime-local],select,textarea{width:100%;background:var(--card2);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;min-height:var(--toque);outline:none;min-width:0}
 input:focus,select:focus,textarea:focus{border-color:var(--acento)}
+/* 1.8: contorno só para quem navega por teclado ou leitor de tela; a folha recebe o foco ao abrir e não precisa dele */
+button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.folha:focus{outline:none}
 input[type=range]{accent-color:var(--acento)}
 .estrelas button{background:none;border:0;font-size:28px;color:#3a3f45;padding:0 3px;min-width:var(--toque);min-height:var(--toque)}
 .estrelas button.on{color:#F2C14B}
@@ -105,8 +111,9 @@ input[type=range]{accent-color:var(--acento)}
 .stepper .val .num{font-size:30px;line-height:1.1}
 
 /* ---------- barras, anéis, gráficos ---------- */
-.barra{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.barra{display:flex;height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
 .barra>i{display:block;height:100%;border-radius:99px;background:var(--acento);transition:width .3s}
+.barra>i.pl{opacity:.35} /* 1.8: planejado e ainda não comido */
 .macro{margin-bottom:9px}
 .macro .lin{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;gap:8px}
 .macro .lin b{font-family:var(--num);font-size:15px}
@@ -186,6 +193,9 @@ input[type=range]{accent-color:var(--acento)}
 @keyframes sobe{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#2b3138;color:var(--txt);padding:10px 16px;border-radius:12px;z-index:70;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw}
 body.com-timer .toast{bottom:calc(176px + env(safe-area-inset-bottom))}
+/* 1.8: aviso de versão nova: fica acima das abas até a pessoa tocar, sem cobrir as folhas nem o cronômetro */
+.versao-nova{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;min-height:48px;border:0;border-radius:14px;background:var(--acento);color:#0E1012;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+body.com-timer .versao-nova{bottom:calc(166px + env(safe-area-inset-bottom))}
 
 /* ---------- fotos de progresso ---------- */
 .fotos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -240,21 +250,203 @@ input.lido.conferir{border-color:var(--alerta)!important;background:rgba(242,169
 .repor.pergunta{background:#1d1a10;border-color:#4a3d18}
 .btn.jacomi{border-style:dashed}
 .btn.jacomi.on{border-style:solid;border-color:var(--ok);color:var(--ok);background:rgba(76,195,138,.08)}
+
+/* =====================================================================
+   1.9: visual novo. Azul quase preto, laranja no que está selecionado e na
+   comida, azul no treino, verde no que já foi feito e no progresso.
+   ===================================================================== */
+html,body{background:var(--bg)}
+body{background:radial-gradient(120% 60% at 100% 0,#0D1A28 0,rgba(5,9,15,0) 60%),var(--bg);background-attachment:fixed;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3{letter-spacing:0;line-height:1.25}
+h1{font-size:23px;font-weight:800} h2{font-size:18px;text-transform:none} h3{font-size:16px}
+.num,.grande{letter-spacing:-.01em}
+.num{font-weight:700} .grande{font-weight:800;font-size:32px}
+main{padding:12px 14px 20px}
+
+/* topo: ao rolar, a linha do logotipo sai e a da data fica */
+.topo{display:block;top:calc(-1 * var(--l1));padding:env(safe-area-inset-top) 14px 0;border:0;background:var(--bg);backdrop-filter:none;isolation:isolate}
+.topo::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 22%,rgba(5,9,15,.25) 70%,rgba(5,9,15,.1)),linear-gradient(0deg,var(--bg),rgba(5,9,15,0) 45%),var(--img-topo) right 38%/min(100%,560px) auto no-repeat}
+.topo-l1,.topo-l2{max-width:692px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.topo-l1{height:var(--l1)}
+.topo-l2{padding:0 0 10px}
+.logo{margin-right:auto;min-width:0;line-height:1}
+.logo svg{display:block;height:31px;width:auto}
+.logo small{display:block;margin:5px 0 0 8px;font-size:9.5px;font-weight:700;font-style:italic;letter-spacing:.2em;text-transform:uppercase;color:#DCE4EC;white-space:nowrap}
+.bt-topo,.bt-dia,.pilula{background:rgba(20,30,41,.82);border:1px solid #344250;border-radius:14px}
+.bt-topo{position:relative;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bt-topo svg{width:23px;height:23px}
+.bt-topo i{display:none;position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:#FF7A1A;box-shadow:0 0 0 2px #14202B}
+.bt-topo.tem i{display:block}
+.pilula{flex:1;min-width:0;max-width:420px;min-height:50px;display:flex;align-items:center;gap:10px;padding:5px 12px;text-align:left}
+.pilula svg{width:22px;height:22px;flex-shrink:0} .pilula svg:last-child{width:19px;height:19px}
+.pilula span{flex:1;min-width:0;line-height:1.25}
+.pilula b,.pilula small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pilula b{font-size:14.5px;font-weight:700} .pilula small{font-size:12.5px;color:var(--txt2)}
+.bt-dia{width:42px;height:50px;font-size:22px;line-height:1;padding:0 0 3px;flex-shrink:0}
+.bt-dia:first-of-type{margin-left:auto}
+
+/* abas */
+.abas{background:linear-gradient(180deg,#141F2A,#0A1118);border-top:1px solid #2C3947;border-radius:20px 20px 0 0;overflow:hidden}
+.abas button{color:#D5DEE7;font-size:12px;min-height:66px;gap:4px;padding:9px 2px 9px;justify-content:center;border:1px solid transparent;border-bottom:0;border-radius:18px 18px 0 0}
+.abas button svg{width:25px;height:25px}
+.abas button.on{color:#FFAE3D;font-weight:700;background:radial-gradient(90% 90% at 50% 30%,rgba(255,138,31,.34),rgba(255,138,31,.07));border-color:rgba(255,154,46,.75)}
+
+/* cartões */
+.cartao{background:linear-gradient(170deg,#17222E 0,#0E161F 60%,#0B121A 100%);border-color:#2C3A48;padding:14px}
+.cartao.realce{border-color:rgba(255,154,46,.5);background:linear-gradient(160deg,#2B1D10,#111923 62%)}
+.cartao.alerta-c{border-color:#6B5320;background:linear-gradient(160deg,#2C2412,#111923 70%)}
+.cartao.foco-c{border-color:var(--acento-borda)}
+.info{background:#0F2434;border-color:#23506E;color:#B5DDF5}
+.aviso{background:#2C2412;border-color:#6B5320;color:#FFD37A}
+.tag.plantao,.tag.faltou{background:#332308;border-color:#7A5A1A;color:var(--alerta)}
+.repor{background:#0F2434;border-color:#23506E}
+
+/* botões */
+.btn{border-radius:13px;border-color:#364555;background:linear-gradient(180deg,#1D2935,#151F29);font-weight:700;font-size:14px}
+.btn.pri{background:linear-gradient(180deg,#C05600,#A84600);border-color:#F08A2A;color:#fff;text-shadow:0 1px 1px rgba(70,25,0,.45)}
+.btn.azul{background:linear-gradient(180deg,#2A85E3,#1560BE);border-color:#4B9DF0;color:#fff}
+.btn.fant{background:none;border-color:transparent;color:var(--txt2)}
+.btn.peq{font-size:13px}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.ic,.chip{background:#17222D;border-color:#334150}
+.chip.on{background:var(--acento-esc);color:#FFB55C}
+.chk{border-color:#5A6977;width:30px;height:30px;min-width:30px}
+.chk.on,.ok-btn.on,.tarefa.ok .marca-t{color:#0D1B02}
+.barra{height:7px;background:#2A3643}
+.barra>i.pl{opacity:.38}
+input[type=text],input[type=number],input[type=search],input[type=date],input[type=time],input[type=datetime-local],select,textarea{background:#121C26;border-color:#354454}
+.versao-nova{color:#1D0F00;bottom:calc(80px + env(safe-area-inset-bottom))}
+.toast{display:flex;align-items:center;gap:12px;background:#243240;border:1px solid #405163;bottom:calc(84px + env(safe-area-inset-bottom));width:max-content}
+.toast button{background:none;border:0;color:#FFB55C;font-weight:800;padding:8px 4px;margin:-6px 0;min-height:40px;white-space:nowrap}
+.fundo{background:rgba(1,4,8,.72)}
+.folha{background:linear-gradient(180deg,#15202B,#0D151E 220px);border-color:#334150}
+.dir{margin-left:auto}
+
+/* Hoje: calorias e macros */
+.energia{background:radial-gradient(60% 55% at 17% 100%,rgba(110,200,20,.2),rgba(0,0,0,0)),linear-gradient(170deg,#17222E,#0C131B)}
+.en-topo{display:grid;grid-template-columns:124px minmax(0,1fr);gap:16px;align-items:center}
+.en-anel .grande{font-size:29px} .en-anel .mini{color:var(--txt2);font-size:12px}
+.en-resta{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;line-height:1.2}
+.en-resta svg{width:22px;height:22px;color:var(--lima);flex-shrink:0}
+.en-resta b,.en-resta small{display:block} .en-resta b{font-size:14.5px;white-space:nowrap} .en-resta small{font-size:12px;color:var(--txt2)}
+.en-resta.passou svg,.passou b{color:var(--alerta)}
+.en-macros{display:grid;gap:13px;min-width:0}
+.macro .lin{font-size:13px;margin-bottom:5px} .macro .lin b{font-size:14.5px}
+.macro .vals{white-space:nowrap;color:var(--txt2)} .macro .vals b{color:var(--txt)}
+.macro.com-ic{display:grid;grid-template-columns:25px minmax(0,1fr);column-gap:8px;margin:0}
+.macro.com-ic .mic{grid-row:1/3;align-self:center} .mic svg{width:25px;height:25px;display:block}
+.macro.com-ic .lin{flex-wrap:wrap;gap:0 6px} .macro.com-ic .lin>span:first-child{font-weight:600}
+.en-faixa{display:flex;margin-top:13px;background:#1A2632;border:1px solid #334150;border-radius:12px;font-size:12.5px;color:var(--txt2)}
+.en-faixa span{flex:1;padding:8px 6px;text-align:center} .en-faixa span+span{border-left:1px solid #3A4958} .en-faixa b{color:var(--txt);white-space:nowrap} .en-faixa .passou b{color:var(--alerta)}
+
+/* Hoje: botões rápidos */
+.rapidas{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.rap{background:linear-gradient(180deg,#192531,#0F1821);border:1px solid #2F3D4B;border-radius:15px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:82px;line-height:1.2}
+.rap svg{width:26px;height:26px;margin-bottom:2px}
+.rap span{font-size:12.5px;font-weight:700} .rap small{font-size:11px;color:var(--txt2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rap.on{border-color:rgba(255,154,46,.85);background:radial-gradient(90% 80% at 50% 25%,rgba(255,138,31,.32),rgba(255,138,31,.08)),#14100C} .rap.on svg{color:#FFA32E}
+
+/* Hoje: próxima refeição e treino */
+.dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dup{position:relative;margin:0;padding:12px;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.dup h3{font-size:13px;font-weight:600;color:var(--txt2)}
+.dup-t{display:block;font-size:16.5px;line-height:1.25;margin-top:1px;overflow-wrap:anywhere} .dup-k{font-weight:700;font-size:14px;margin-top:1px}
+.dup-d{margin:3px 0 0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dup-av{margin:5px 0 0;color:var(--alerta)}
+.dup-pe{margin-top:auto;padding-top:11px} .dup-pe .btn{padding:9px 4px;font-size:13px;gap:5px} .dup-pe .btn svg{width:16px;height:16px}
+.dup-foto{height:98px;margin:-12px -12px 9px;background:center/cover no-repeat #0A1119;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.f-cafe{background-image:var(--img-cafe)}.f-almoco{background-image:var(--img-almoco)}.f-lanche{background-image:var(--img-lanche)}.f-jantar{background-image:var(--img-jantar)}.f-ceia{background-image:var(--img-ceia)}
+.f-t-peito{background-image:var(--img-t-peito);background-position:50% 20%}.f-t-costas{background-image:var(--img-t-costas);background-position:50% 20%}.f-t-pernas{background-image:var(--img-t-pernas);background-position:50% 16%}.f-t-bracos{background-image:var(--img-t-bracos);background-position:50% 50%}.f-t-geral{background-image:var(--img-t-geral);background-position:50% 42%}.f-t-leve{background-image:var(--img-t-leve);background-position:50% 35%}
+.dup-seta{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0} .dup-seta svg{width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;border:1px solid #42515F;background:rgba(18,27,37,.82)}
+
+/* Hoje: semana, peso e médias */
+.sem-peso{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0}
+.sem-peso.so-peso{grid-template-columns:1fr}
+.sp-sem{padding-right:12px;border-right:1px solid #334150} .sp-peso{padding-left:14px;cursor:pointer;min-width:0;position:relative} .so-peso .sp-peso{padding:0}
+.sp-t{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px} .sp-t svg{width:20px;height:20px}
+.sp-kg{font-size:24px;font-weight:800;line-height:1.2;margin-top:3px} .sp-kg small{font-size:15px}
+.mini-peso{display:block;width:100%;height:36px;margin:2px 0 4px} .so-peso .mini-peso{position:absolute;right:0;top:4px;width:48%;height:64px}
+.tend{display:inline-block;font-size:12px;font-weight:700;color:#D9FFAE;background:#17300A;border:1px solid #3F7A12;border-radius:9px;padding:3px 8px;white-space:nowrap} .tend.contra{color:#FFDC98;background:#332308;border-color:#7A5A1A}
+.pontos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:7px}
+.pontos button{background:none;border:0;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px} .pontos small{font-size:12px;font-weight:700}
+.pontos i,.legenda i{display:flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;border:2px solid #7C8A98;flex-shrink:0} .pontos i svg{width:13px;height:13px;color:#0D1B02}
+i.pt-completo{background:var(--lima);border-color:var(--lima)} i.pt-parcial{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border-color:var(--c)}
+.tr-cab .pontos i{width:27px;height:27px} .tr-cab .pontos i svg{width:18px;height:18px}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--txt2)} .legenda span{display:flex;align-items:center;gap:6px} .legenda i{width:13px;height:13px}
+.faixa-med{padding:10px 12px 12px} .faixa-med .fm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5px;text-align:center} .fm>div+div{border-left:1px solid #334150}
+.fm-t{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--txt2)} .fm-t i{display:flex} .fm-t svg{width:20px;height:20px} .fm b{font-size:20px;font-weight:800}
+.lista-dia{padding:4px 14px} .cab-abre{width:100%;background:none;border:0;padding:0;min-height:46px;display:flex;align-items:center;gap:8px;text-align:left} .cab-abre .mini{margin-left:auto} .cab-abre svg{width:18px;height:18px;color:var(--txt2)}
+.lista-dia .tarefa:first-of-type{border-top:1px solid var(--linha)}
+
+/* avisos em linha fina */
+.linhas-av{display:grid;gap:8px;margin-bottom:12px}
+.linha-av{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#121C26;border:1px solid #2F3D4B;border-radius:14px;padding:9px 12px;min-height:54px}
+.linha-av span{flex:1;min-width:0} .linha-av b,.linha-av small{display:block} .linha-av b{font-size:14.5px} .linha-av small{font-size:12.5px;color:var(--txt2)} .linha-av svg{width:18px;height:18px;color:var(--txt2);flex-shrink:0} .linha-av.perigo b{color:var(--erro)}
+.dias-sem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px} .dias-sem button{background:#17222D;border:1px solid #334150;border-radius:13px;padding:7px 2px;line-height:1.25} .dias-sem small,.dias-sem b,.dias-sem i{display:block;font-style:normal} .dias-sem small{font-size:12px;color:var(--txt2)} .dias-sem b{font-size:18px} .dias-sem i{font-size:11px;color:var(--alerta)} .dias-sem button.on{border-color:var(--acento);background:var(--acento-esc)}
+
+/* Dieta e Treino: sanfona, com o item da vez em destaque */
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0} .tres>div{padding:0 9px;min-width:0} .tres>div:first-child{padding-left:0} .tres>div:last-child{padding-right:0} .tres>div+div{border-left:1px solid #334150}
+.mm .mini{color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mm .vals{font-size:13.5px;color:var(--txt2);white-space:nowrap;margin:1px 0 6px} .mm .vals b{color:var(--txt);font-size:15.5px}
+.nums{margin-top:12px;padding-top:11px;border-top:1px solid #334150;text-align:center} .nums small{display:block;font-size:12px;color:var(--txt2)} .nums b{font-size:18px;font-weight:800}
+.resumo-d .cab h2{white-space:normal} .nutri{margin-top:8px} .nutri>summary{min-height:36px}
+.ref,.exc{padding:4px 14px;margin-bottom:9px} .ref.aberta,.exc.aberta{border-color:rgba(255,154,46,.8);padding-bottom:12px;box-shadow:0 0 0 1px rgba(255,154,46,.22)}
+.ref-cab{display:flex;align-items:center;gap:11px;min-height:54px;cursor:pointer;min-width:0} .ref-cab .txt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.ref-k{font-size:13.5px;color:var(--txt2);white-space:nowrap} .ref-s{display:flex;color:var(--txt2)} .ref-s svg{width:20px;height:20px}
+.lista li.pendente .txt,.lista li.pendente .val{opacity:.86} .lista .val{font-size:14.5px;font-weight:600}
+.exc .txt{display:block} .exc h3{font-size:15.5px;line-height:1.3} .exc .txt .mini{color:var(--txt2);margin-top:1px;overflow-wrap:anywhere} .exc .ref-cab{padding:8px 0}
+.exc-ic{width:38px;height:38px;border-radius:50%;border:1px solid #3A4958;background:#17222D;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#C5D0DB} .exc-ic svg{width:22px;height:22px} .exc-ic.ok{background:var(--lima);border-color:var(--lima);color:#0D1B02}
+.exc-info{display:flex;gap:11px;align-items:center;padding:2px 0 4px} .exc-info .fig{width:64px;height:64px;border-radius:12px;border:1px solid #3A4958;background:#1C2834 center/cover no-repeat;flex-shrink:0;padding:0} .exc-info .mini{color:var(--txt2);min-width:0}
+.exc-foto{position:relative;width:52px;height:52px;border-radius:12px;padding:0;overflow:hidden} .exc-foto i{position:absolute;inset:0;background:center/cover no-repeat}
+.prog.subir{color:var(--lima)}
+.series{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px} .series .h{text-transform:none;font-size:12px;color:var(--txt2);text-align:center} .series input{min-height:46px;font-size:17px;font-weight:700} .series input::placeholder{color:#8292A2;font-weight:600} .series .n{font-weight:700;font-size:16px}
+.ok-btn{height:46px;border-radius:50%;width:46px;border:2px solid #6A7989;background:none;color:transparent;margin:0 auto} .ok-btn.on{background:var(--lima);border-color:var(--lima)}
+.tr-cab{padding:4px 2px 14px} .tr-cab .sub{font-size:14px;margin-top:2px} .tr-barra{margin:12px 0 14px;height:9px} .tr-barra>i,.tm-m .barra>i{background:var(--lima)} .tr-cab .chips{margin-top:8px}
+.timer{background:linear-gradient(180deg,#1C2A37,#101A24);border-color:#46586A;bottom:calc(76px + env(safe-area-inset-bottom));padding:11px 12px;gap:10px} .tm-ic svg{width:32px;height:32px;display:block} .tm-m{flex:1;min-width:0;font-weight:700} .tm-m b{color:var(--lima);font-size:19px;font-variant-numeric:tabular-nums} .tm-m .barra{margin-top:5px} .timer .tm-p{border-color:var(--lima)} .timer .btn{padding:6px 10px}
+body.com-timer .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
+
+/* Progresso */
+.graf .mdia{stroke:#fff;stroke-width:2.500;stroke-linecap:round} .graf text{fill:var(--txt2)}
+.pf{width:100%;border-collapse:collapse;font-size:15px} .pf th,.pf td{padding:9px 4px;text-align:center;font-weight:600} .pf thead th{font-size:13px;color:var(--txt2)} .pf tbody tr{border-top:1px solid #2F3D4B} .pf tbody th{text-align:left;white-space:nowrap} .pf tbody th i{display:inline-flex;vertical-align:middle;margin-right:8px} .pf svg{width:21px;height:21px}
+.tile{background:#17222D;border-color:#2F3D4B}
+
+@media (max-width:359px){.en-topo{grid-template-columns:1fr;justify-items:center}.en-macros{width:100%}.dupla,.sem-peso{grid-template-columns:1fr}.sp-sem{border:0;padding:0 0 12px}.sp-peso{padding:0}.rap span{font-size:11px}.resumo-d .grade2 .btn{font-size:12.5px;padding:8px 4px;gap:4px}}
+@media (min-width:560px){.dup-foto{position:absolute;left:0;top:0;bottom:0;width:40%;height:auto;margin:0;z-index:-1;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}.dup:has(.dup-foto){padding-left:40%}.en-topo{grid-template-columns:150px minmax(0,1fr);gap:26px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* leitura da balança: verde = lido, laranja = conferir */
+input.lido{border-color:var(--lima)!important;background:rgba(142,240,31,.1)!important}
+input.lido.conferir{border-color:var(--acento)!important;background:var(--acento-fundo)!important}
+/* celular estreito e letra aumentada */
+.folha .btn{white-space:normal}
+.dup-pe .btn{white-space:normal;padding:8px 2px;line-height:1.2} .tend{white-space:normal}
+main>.rolax{margin-right:-14px;padding-right:14px} .chip{padding:8px 12px}
+@media (max-width:379px){.dup-pe .btn svg,.pilula svg:first-child{display:none}}
 </style>
 </head>
 <body>
 <header class="topo">
-  <div class="marca">FORJA</div>
-  <div class="data" id="navData">
-    <button id="diaAnt" aria-label="Dia anterior">‹</button>
-    <span id="rotuloData"></span>
-    <button id="diaProx" aria-label="Próximo dia">›</button>
+  <div class="topo-l1">
+    <div class="logo" role="img" aria-label="Forja: dieta, treino e evolução">
+      <svg viewBox="0 0 262 48" aria-hidden="true"><g fill="#fff" transform="translate(12 0) skewX(-14)">
+        <g transform="translate(0 6)"><rect x="0" y="9" width="6" height="18" rx="2"/><rect x="8.500" y="3" width="7" height="30" rx="2"/><rect x="18" y="0" width="7" height="36" rx="2"/><rect x="25" y="15" width="16" height="6"/><rect x="41" y="0" width="7" height="36" rx="2"/><rect x="50.500" y="3" width="7" height="30" rx="2"/><rect x="60" y="9" width="6" height="18" rx="2"/></g>
+        <g transform="translate(84 6)" fill-rule="evenodd"><path d="M0 0h28v8H9v7h16v8H9v13H0z"/><path d="M38 0h16a7 7 0 0 1 7 7v22a7 7 0 0 1-7 7H38a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7zm2 8v20h12V8z"/><path d="M66 0h22a7 7 0 0 1 7 7v9a7 7 0 0 1-5 6.700L96 36H86l-5.500-13H75v13h-9zm9 8v8h11V8z"/><path d="M116 0h9v29a7 7 0 0 1-7 7h-12a7 7 0 0 1-7-7v-5h9v4h8z"/><path d="M139 0h12l12 36h-9.500l-2-6.500h-13L136.500 36H127zm5.800 9.500L141 22h7.800z"/></g></g>
+        <path d="M76 45.500c40-5.500 84-6 122-4.500-38 .6-78 1.500-117 6.500-3 .4-6-1.500-5-2z" fill="#FF8A1F"/></svg>
+      <small>Dieta • Treino • Evolução</small>
+    </div>
+    <button class="bt-topo" id="btAvisos" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500a2.200 2.200 0 0 0 4 0"/></svg><i></i></button>
+    <button class="bt-topo" id="btAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.6 2.600 1.700.9 2.500-.8 1.700 2.900-1.900 1.900v2l1.900 1.900-1.700 2.900-2.500-.8-1.700.9-.6 2.600h-3.400l-.6-2.600-1.700-.9-2.500.8-1.700-2.900 1.900-1.900v-2L3.800 8.600l1.700-2.900 2.500.8 1.700-.9z"/></svg></button>
+  </div>
+  <div class="topo-l2" id="navData">
+    <button class="pilula" id="pilulaData"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 14.500v.01M15 14.500v.01"/></svg><span><b id="rotuloData"></b><small id="rotuloDet"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="bt-dia" id="diaAnt" aria-label="Dia anterior">‹</button>
+    <button class="bt-dia" id="diaProx" aria-label="Próximo dia">›</button>
   </div>
 </header>
 <main id="main"></main>
 <nav class="abas" id="abas"></nav>
-<script src="alimentos.js?v=1.7.3"></script>
-<script src="exercicios.js?v=1.7.3"></script>
-<script src="app.js?v=1.7.3"></script>
+<script src="alimentos.js?v=1.9.0"></script>
+<script src="alimentos-lista.js?v=1.9.0"></script>
+<script src="alimentos-camadas.js?v=1.9.0"></script>
+<script src="exercicios.js?v=1.9.0"></script>
+<script src="app.js?v=1.9.0"></script>
 </body>
 </html>
