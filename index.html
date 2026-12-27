@@ -14,8 +14,8 @@
 :root{
   --bg:#05090F; --card:#101923; --card2:#182330; --linha:#2A3745; --txt:#F5F8FB; --txt2:#BAC5D0; --txt3:#97A5B3;
   --acento:#FF9A2E; --acento-esc:#33200C; --acento-borda:rgba(255,154,46,.5); --acento-fundo:rgba(255,154,46,.1);
-  --lima:#8EF01F; --azul:#3D9BFF;
-  --p:#FF6BA6; --c:#F4C51C; --g:#22B0FF;
+  --lima:#8EF01F; --kcal:#FF5136; --azul:#3D9BFF;
+  --p:#FF6BA6; --c:#F4C51C; --g:#A9C64A;
   --agua:#55D3F5; --sono:#A892FF; --ok:#86E81E; --alerta:#FFC247; --erro:#FF7672;
   --raio:18px; --toque:44px; --l1:66px;
   --fonte:'Open Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --num:var(--fonte);
@@ -72,7 +72,7 @@ details summary::-webkit-details-marker{display:none}
 /* ---------- botões, chips, etiquetas ---------- */
 .btn{white-space:nowrap;background:var(--card2);border:1px solid var(--linha);border-radius:12px;padding:10px 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--toque)}
 .btn.pri{background:var(--acento);color:#10140A;border-color:var(--acento)}
-.btn.peq{min-height:38px;padding:6px 12px;font-size:13px;border-radius:10px}
+.btn.peq{min-height:40px;padding:6px 12px;font-size:13px;border-radius:10px}
 .btn.fant{background:none;border-color:transparent;color:var(--txt2)}
 .btn.perigo{color:var(--erro);border-color:#4a2423}
 .btn.bloco{width:100%}
@@ -80,7 +80,7 @@ details summary::-webkit-details-marker{display:none}
 .btn:disabled{opacity:.45}
 .ic{background:var(--card2);border:1px solid var(--linha);border-radius:10px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
 .ic svg{width:18px;height:18px}
-.chip{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--linha);border-radius:999px;padding:8px 13px;min-height:38px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--linha);border-radius:999px;padding:8px 13px;min-height:40px;font-size:13px;font-weight:600;white-space:nowrap}
 .chip.on{background:var(--acento-esc);border-color:var(--acento);color:var(--acento)}
 .chip.riscado{text-decoration:line-through;opacity:.5}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -146,6 +146,18 @@ input[type=range]{accent-color:var(--acento)}
 .res .t{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tipo-c{border-left:3px solid var(--acento);padding-left:10px;margin:10px 0}
 .tipo-c[data-es],.tipo-c[data-acao]{cursor:pointer}
+/* Eu: escolhas (uma vale por vez), partes recolhidas e chave de ligar e desligar */
+.eu-op{background:#121C26;border:1px solid #2F3D4B;border-radius:14px;padding:0 12px;margin-bottom:9px} .eu-op.on{border-color:rgba(255,154,46,.8);box-shadow:0 0 0 1px rgba(255,154,46,.22)}
+.eu-op-b{width:100%;background:none;border:0;padding:10px 0;min-height:58px;display:flex;align-items:center;gap:11px;text-align:left} .eu-op-b .txt{flex:1;min-width:0;line-height:1.3} .eu-op-b b,.eu-op-b small{display:block} .eu-op-b b{font-size:14.5px} .eu-op-b small{font-size:12.5px;color:var(--txt2);margin-top:1px}
+.eu-mk{width:20px;height:20px;border-radius:50%;border:2px solid #6A7989;flex-shrink:0} .eu-op.on>.eu-op-b .eu-mk{border:6px solid var(--acento)}
+.eu-kc{text-align:right;flex-shrink:0} .eu-kc b{font-size:17px}
+.eu-op .eu-op{background:#17222D;margin-bottom:8px} .eu-op>.btn{margin:0 0 12px}
+.eu-det>summary{min-height:44px} .eu-det>summary::after{content:'›';margin-left:auto;padding:0 6px;font-size:17px;color:var(--txt3);transform:rotate(90deg)} .eu-det[open]>summary::after{transform:rotate(-90deg)}
+.eu-det .mini{margin:0 0 10px} .eu-op>.eu-det{border-top:1px solid #2A3745} .cartao.eu-cred{padding-top:4px;padding-bottom:4px} .eu-aj{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
+.eu-fonte{border-top:1px solid var(--linha)} .eu-sug{border:1px solid rgba(255,154,46,.5);background:rgba(255,154,46,.08);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px} .eu-sug p{margin:0} .eu-sug .btn{margin-top:10px}
+.eu-chave{position:relative;width:46px;height:27px;border-radius:99px;background:#2A3643;border:1px solid #4A5B6C;flex-shrink:0} .eu-chave::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#A9B6C3;transition:left .15s} .eu-chave.on{background:#C05600;border-color:#F08A2A} .eu-chave.on::after{left:22px;background:#fff}
+.btn.eu-40,.chip.eu-40{min-height:40px}
+.eu-mac .num,.eu-mac span{white-space:nowrap} @media (max-width:359px){.eu-mac .cartao{padding:10px 5px 10px 6px!important}.eu-mac .num{font-size:20px!important}.eu-mac .mini{font-size:11px}.eu-mac .ponto{width:7px;height:7px;margin-right:4px}#pfObj{padding-left:8px;padding-right:0}}
 
 /* ---------- tela Hoje ---------- */
 .rapidas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
@@ -284,6 +296,7 @@ main{padding:12px 14px 20px}
 .pilula b{font-size:14.5px;font-weight:700} .pilula small{font-size:12.5px;color:var(--txt2)}
 .bt-dia{width:42px;height:50px;font-size:22px;line-height:1;padding:0 0 3px;flex-shrink:0}
 .bt-dia:first-of-type{margin-left:auto}
+.topo-l2{flex-wrap:wrap} .hj-volta{flex:0 0 100%;min-height:40px;border-radius:12px;border:1px solid rgba(255,154,46,.5);background:#1E1710;color:#FFB55C;font-size:13.5px;font-weight:700}
 
 /* abas */
 .abas{background:linear-gradient(180deg,#141F2A,#0A1118);border-top:1px solid #2C3947;border-radius:20px 20px 0 0;overflow:hidden}
@@ -323,11 +336,11 @@ input[type=text],input[type=number],input[type=search],input[type=date],input[ty
 .dir{margin-left:auto}
 
 /* Hoje: calorias e macros */
-.energia{background:radial-gradient(60% 55% at 17% 100%,rgba(110,200,20,.2),rgba(0,0,0,0)),linear-gradient(170deg,#17222E,#0C131B)}
+.energia{background:radial-gradient(60% 55% at 17% 100%,rgba(255,81,54,.17),rgba(0,0,0,0)),linear-gradient(170deg,#17222E,#0C131B)}
 .en-topo{display:grid;grid-template-columns:124px minmax(0,1fr);gap:16px;align-items:center}
 .en-anel .grande{font-size:29px} .en-anel .mini{color:var(--txt2);font-size:12px}
 .en-resta{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:8px;line-height:1.2}
-.en-resta svg{width:22px;height:22px;color:var(--lima);flex-shrink:0}
+.en-resta svg{width:22px;height:22px;color:var(--kcal);flex-shrink:0}
 .en-resta b,.en-resta small{display:block} .en-resta b{font-size:14.5px;white-space:nowrap} .en-resta small{font-size:12px;color:var(--txt2)}
 .en-resta.passou svg,.passou b{color:var(--alerta)}
 .en-macros{display:grid;gap:13px;min-width:0}
@@ -345,6 +358,7 @@ input[type=text],input[type=number],input[type=search],input[type=date],input[ty
 .rap svg{width:26px;height:26px;margin-bottom:2px}
 .rap span{font-size:12.5px;font-weight:700} .rap small{font-size:11px;color:var(--txt2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rap.on{border-color:rgba(255,154,46,.85);background:radial-gradient(90% 80% at 50% 25%,rgba(255,138,31,.32),rgba(255,138,31,.08)),#14100C} .rap.on svg{color:#FFA32E}
+.rap.hj-agua span{white-space:nowrap} .rap.hj-agua small{white-space:normal;line-height:1.25} .rap.hj-agua small b{font-weight:400;white-space:nowrap}
 
 /* Hoje: próxima refeição e treino */
 .dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
@@ -378,6 +392,15 @@ i.pt-completo{background:var(--lima);border-color:var(--lima)} i.pt-parcial{back
 .lista-dia{padding:4px 14px} .cab-abre{width:100%;background:none;border:0;padding:0;min-height:46px;display:flex;align-items:center;gap:8px;text-align:left} .cab-abre .mini{margin-left:auto} .cab-abre svg{width:18px;height:18px;color:var(--txt2)}
 .lista-dia .tarefa:first-of-type{border-top:1px solid var(--linha)}
 
+#avC .btn.peq{min-height:40px}
+/* Hoje: primeiro uso em 3 passos */
+.dupla.hj-um{grid-template-columns:1fr} .dup-pe .btn.hj-menor{margin-top:4px;min-height:40px}
+.hj-passos{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px} .hj-passos li{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 13px;color:var(--txt2);font-weight:600}
+.hj-passos i{font-style:normal;width:25px;height:25px;border-radius:50%;border:2px solid #6A7989;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800} .hj-passos i svg{width:15px;height:15px}
+.hj-passos .ok i{background:var(--lima);border-color:var(--lima);color:#0D1B02} .hj-passos li.vez{padding:0} .hj-passos .btn{justify-content:flex-start;padding:10px 13px;gap:10px;font-size:15.5px;white-space:normal;text-align:left} .hj-passos .btn i{border-color:#fff}
+.hj-passos .hj-passo{width:100%;background:none;border:0;padding:0;min-height:40px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:600}
+.hj-outros{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:8px} .hj-outros .btn{flex:1 1 auto;min-height:40px;font-size:13.5px;padding:8px 6px;white-space:normal;color:#FFB55C;font-weight:600}
+
 /* avisos em linha fina */
 .linhas-av{display:grid;gap:8px;margin-bottom:12px}
 .linha-av{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#121C26;border:1px solid #2F3D4B;border-radius:14px;padding:9px 12px;min-height:54px}
@@ -387,12 +410,22 @@ i.pt-completo{background:var(--lima);border-color:var(--lima)} i.pt-parcial{back
 /* Dieta e Treino: sanfona, com o item da vez em destaque */
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0} .tres>div{padding:0 9px;min-width:0} .tres>div:first-child{padding-left:0} .tres>div:last-child{padding-right:0} .tres>div+div{border-left:1px solid #334150}
 .mm .mini{color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mm .vals{font-size:13.5px;color:var(--txt2);white-space:nowrap;margin:1px 0 6px} .mm .vals b{color:var(--txt);font-size:15.5px}
-.nums{margin-top:12px;padding-top:11px;border-top:1px solid #334150;text-align:center} .nums small{display:block;font-size:12px;color:var(--txt2)} .nums b{font-size:18px;font-weight:800}
-.resumo-d .cab h2{white-space:normal} .nutri{margin-top:8px} .nutri>summary{min-height:36px}
+.resumo-d .cab h2{white-space:normal} .nutri{margin-top:8px} .nutri summary{min-height:40px}
 .ref,.exc{padding:4px 14px;margin-bottom:9px} .ref.aberta,.exc.aberta{border-color:rgba(255,154,46,.8);padding-bottom:12px;box-shadow:0 0 0 1px rgba(255,154,46,.22)}
 .ref-cab{display:flex;align-items:center;gap:11px;min-height:54px;cursor:pointer;min-width:0} .ref-cab .txt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
 .ref-k{font-size:13.5px;color:var(--txt2);white-space:nowrap} .ref-s{display:flex;color:var(--txt2)} .ref-s svg{width:20px;height:20px}
 .lista li.pendente .txt,.lista li.pendente .val{opacity:.86} .lista .val{font-size:14.5px;font-weight:600}
+/* alimentos da refeição (Dieta e conferir a refeição), busca e folha Mais */
+.di-itens li{gap:11px;padding:8px 0} .di-itens .txt .t{white-space:normal;overflow-wrap:anywhere;line-height:1.25} .di-itens .mini{color:var(--txt2);margin-top:2px} .di-itens .mini b{white-space:nowrap}
+.di-itens .chk,.ref-cab .chk{position:relative} .di-itens .chk::after,.ref-cab .chk::after{content:'';position:absolute;inset:-8px}
+.di-abre{background:none;border:0;padding:4px 0;text-align:left;min-height:var(--toque)} .di-abre span{display:block}
+.di-q{white-space:nowrap;font-style:normal} .di-abre .di-lapis{margin-right:5px} .di-abre .mini b{color:var(--txt)} .di-lapis svg{width:13px;height:13px;vertical-align:-2px;color:#FFB55C}
+.di-troca{background:none;border:0;padding:3px 0;width:46px;min-height:var(--toque);flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--txt2);font-size:11.5px;font-weight:600} .di-troca svg{width:20px;height:20px}
+.di-mais{color:#FFB55C;margin-top:2px}
+.di-grupo{font-size:13px;font-weight:600;color:var(--txt2);margin:14px 0 7px}
+.di-tit{margin-bottom:10px;overflow-wrap:anywhere} .di-onde{display:flex;align-items:center;gap:10px;margin-bottom:10px} .di-onde h2{white-space:nowrap} .di-onde select{flex:1;font-weight:700}
+.di-busca{display:flex;gap:8px} .di-busca input{flex:1;font-size:16px} .di-busca .btn{padding:6px 11px;font-size:13px;gap:5px;flex-shrink:0;white-space:nowrap}
+.di-outras{margin:8px 0} .di-outras>summary{min-height:var(--toque);font-size:14px;gap:6px} .di-outras>summary::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:4px} .di-outras[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)} .di-outras .linhas-av{margin-bottom:6px}
 .exc .txt{display:block} .exc h3{font-size:15.5px;line-height:1.3} .exc .txt .mini{color:var(--txt2);margin-top:1px;overflow-wrap:anywhere} .exc .ref-cab{padding:8px 0}
 .exc-ic{width:38px;height:38px;border-radius:50%;border:1px solid #3A4958;background:#17222D;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#C5D0DB} .exc-ic svg{width:22px;height:22px} .exc-ic.ok{background:var(--lima);border-color:var(--lima);color:#0D1B02}
 .exc-info{display:flex;gap:11px;align-items:center;padding:2px 0 4px} .exc-info .fig{width:64px;height:64px;border-radius:12px;border:1px solid #3A4958;background:#1C2834 center/cover no-repeat;flex-shrink:0;padding:0} .exc-info .mini{color:var(--txt2);min-width:0}
@@ -401,15 +434,32 @@ i.pt-completo{background:var(--lima);border-color:var(--lima)} i.pt-parcial{back
 .series{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 48px;gap:8px} .series .h{text-transform:none;font-size:12px;color:var(--txt2);text-align:center} .series input{min-height:46px;font-size:17px;font-weight:700} .series input::placeholder{color:#8292A2;font-weight:600} .series .n{font-weight:700;font-size:16px}
 .ok-btn{height:46px;border-radius:50%;width:46px;border:2px solid #6A7989;background:none;color:transparent;margin:0 auto} .ok-btn.on{background:var(--lima);border-color:var(--lima)}
 .tr-cab{padding:4px 2px 14px} .tr-cab .sub{font-size:14px;margin-top:2px} .tr-barra{margin:12px 0 14px;height:9px} .tr-barra>i,.tm-m .barra>i{background:var(--lima)} .tr-cab .chips{margin-top:8px}
+.tr-plano .cab{margin-bottom:4px} .tr-plano .cab h2{white-space:normal} .tr-foco{margin-top:12px} .tr-foco i{font-style:normal;color:var(--acento)} .tr-plano .aviso{margin:10px 0 0} .tr-bts{display:grid;gap:4px;margin-top:10px} .tr-bts .btn.peq{min-height:40px}
+.tr-letra{font-weight:800;font-size:16px} .tr-ex .fig{padding:0} .tr-lin{display:flex;align-items:center;gap:6px;margin-top:4px} .tr-lin span{flex:1;min-width:0;font-size:13.5px;line-height:1.25;color:var(--txt2)} .tr-lin .btn{min-height:40px}
+.tr-mov{display:flex;align-items:center;gap:8px} .tr-mov span{flex:1;min-width:0}
+.tr-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px} .tr-dias .chip{justify-content:center;padding:6px 0;min-height:42px}
+.tr-det>summary{min-height:40px;gap:8px;color:var(--txt);font-size:15px} .tr-det>summary b{flex:1;min-width:0} .tr-det>summary svg{width:20px;height:20px;flex-shrink:0;color:var(--txt2)} .tr-det[open]>summary svg{transform:rotate(180deg)}
+@media (max-width:374px){.tr-dias{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .timer{background:linear-gradient(180deg,#1C2A37,#101A24);border-color:#46586A;bottom:calc(76px + env(safe-area-inset-bottom));padding:11px 12px;gap:10px} .tm-ic svg{width:32px;height:32px;display:block} .tm-m{flex:1;min-width:0;font-weight:700} .tm-m b{color:var(--lima);font-size:19px;font-variant-numeric:tabular-nums} .tm-m .barra{margin-top:5px} .timer .tm-p{border-color:var(--lima)} .timer .btn{padding:6px 10px}
 body.com-timer .toast{bottom:calc(158px + env(safe-area-inset-bottom))}
+/* 1.10: o aviso não segura o toque do que está embaixo (só o Desfazer recebe) e, com folha aberta, sobe para não cobrir os botões dela */
+.toast{pointer-events:none} .toast button{pointer-events:auto}
+body:has(.fundo) .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 
 /* Progresso */
 .graf .mdia{stroke:#fff;stroke-width:2.500;stroke-linecap:round} .graf text{fill:var(--txt2)}
 .pf{width:100%;border-collapse:collapse;font-size:15px} .pf th,.pf td{padding:9px 4px;text-align:center;font-weight:600} .pf thead th{font-size:13px;color:var(--txt2)} .pf tbody tr{border-top:1px solid #2F3D4B} .pf tbody th{text-align:left;white-space:nowrap} .pf tbody th i{display:inline-flex;vertical-align:middle;margin-right:8px} .pf svg{width:21px;height:21px}
 .tile{background:#17222D;border-color:#2F3D4B}
+/* 1.10: cinco abas que cabem sem rolar; com a letra do celular aumentada, "Sono e água" quebra em duas linhas */
+.pg-abas{display:flex;gap:5px;margin-bottom:12px} .pg-abas .chip{flex:1 1 auto;min-width:0;min-height:42px;justify-content:center;padding:6px 5px;white-space:normal;line-height:1.15;text-align:center}
+.pg-parte{padding:4px 14px;margin-bottom:9px} .pg-parte.aberta{border-color:rgba(255,154,46,.8);padding-bottom:14px;box-shadow:0 0 0 1px rgba(255,154,46,.22)} .pg-parte .ref-cab{min-height:58px} .pg-parte .ref-cab .txt{display:block} .pg-parte .ref-cab .mini{color:var(--txt2);font-size:13px} .pg-parte .ref-cab .mini b{color:var(--txt)}
+.pg-corpo{border-top:1px solid #2F3D4B;padding-top:12px;margin-top:4px} .pg-corpo>.sub{margin:0 0 10px}
+.pg-tit{margin:14px 0 2px;font-size:15px;font-weight:700} .pg-tit .mini{font-weight:400;margin-left:4px}
+.pg-sub{margin:-6px 0 8px} .pg-tend{margin:6px 0 0} .btn.pg-b40,.pg-tip .btn,.pg-chips .chip{min-height:40px} .pg-cab h3{white-space:normal} .pg-corpo .lista .seta svg{width:18px;height:18px;display:block}
+.pg-det{border-top:1px solid #2F3D4B;margin-top:12px} .pg-det>summary{min-height:44px;gap:8px} .pg-det>summary svg{width:18px;height:18px;margin-left:auto;flex-shrink:0} .pg-det[open]>summary svg{transform:rotate(180deg)} .pg-det[open]{padding-bottom:8px} .pg-det+.pg-det{margin-top:0}
+.pg-tip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;font-size:13px} .pg-tip b{color:var(--txt)}
 
-@media (max-width:359px){.en-topo{grid-template-columns:1fr;justify-items:center}.en-macros{width:100%}.dupla,.sem-peso{grid-template-columns:1fr}.sp-sem{border:0;padding:0 0 12px}.sp-peso{padding:0}.rap span{font-size:11px}.resumo-d .grade2 .btn{font-size:12.5px;padding:8px 4px;gap:4px}}
+@media (max-width:359px){.en-topo{grid-template-columns:1fr;justify-items:center}.en-macros{width:100%}.dupla,.sem-peso{grid-template-columns:1fr}.sp-sem{border:0;padding:0 0 12px}.sp-peso{padding:0}.rap span{font-size:11px}.resumo-d .grade2 .btn{font-size:12.5px;padding:8px 4px;gap:4px}.pg-abas{gap:4px}.pg-abas .chip{font-size:12px;padding:6px 3px}}
 @media (min-width:560px){.dup-foto{position:absolute;left:0;top:0;bottom:0;width:40%;height:auto;margin:0;z-index:-1;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}.dup:has(.dup-foto){padding-left:40%}.en-topo{grid-template-columns:150px minmax(0,1fr);gap:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* leitura da balança: verde = lido, laranja = conferir */
@@ -438,14 +488,15 @@ main>.rolax{margin-right:-14px;padding-right:14px} .chip{padding:8px 12px}
     <button class="pilula" id="pilulaData"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 14.500v.01M15 14.500v.01"/></svg><span><b id="rotuloData"></b><small id="rotuloDet"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <button class="bt-dia" id="diaAnt" aria-label="Dia anterior">‹</button>
     <button class="bt-dia" id="diaProx" aria-label="Próximo dia">›</button>
+    <button class="hj-volta" id="btHoje" style="display:none">Voltar para hoje</button>
   </div>
 </header>
 <main id="main"></main>
 <nav class="abas" id="abas"></nav>
-<script src="alimentos.js?v=1.9.3"></script>
-<script src="alimentos-lista.js?v=1.9.3"></script>
-<script src="alimentos-camadas.js?v=1.9.3"></script>
-<script src="exercicios.js?v=1.9.3"></script>
-<script src="app.js?v=1.9.3"></script>
+<script src="alimentos.js?v=1.10.0"></script>
+<script src="alimentos-lista.js?v=1.10.0"></script>
+<script src="alimentos-camadas.js?v=1.10.0"></script>
+<script src="exercicios.js?v=1.10.0"></script>
+<script src="app.js?v=1.10.0"></script>
 </body>
 </html>
